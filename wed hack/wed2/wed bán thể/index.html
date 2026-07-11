@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Shop Thẻ Tự Động</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  background: #1e293b;
+  padding: 30px;
+  border-radius: 15px;
+  width: 350px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #22c55e;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #16a34a;
+}
+
+.box {
+  background: #0f172a;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.status {
+  text-align: center;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.success { color: #22c55e; }
+.pending { color: #facc15; }
+.error { color: #ef4444; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>💳 Shop Thẻ Tự Động</h2>
+
+  <!-- LOGIN -->
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="register()">Đăng ký</button>
+  <button onclick="login()">Đăng nhập</button>
+
+  <hr>
+
+  <!-- MUA THẺ -->
+  <button onclick="createOrder()">Mua thẻ 50.000đ</button>
+  <button onclick="fakePay()">💸 Tôi đã chuyển tiền</button>
+
+  <div class="box">
+    <p>📌 Nội dung CK:</p>
+    <p id="content">---</p>
+  </div>
+
+  <p class="status" id="status">Chưa có giao dịch</p>
+
+  <div class="box">
+    <p>🎫 Mã thẻ:</p>
+    <p id="code">---</p>
+    <p>🔑 Serial:</p>
+    <p id="serial">---</p>
+  </div>
+</div>
+
+<script>
+let orderId = null;
+let userId = null;
+
+// ===== REGISTER =====
+async function register() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  const res = await fetch(`http://localhost:8000/api/register?username=${username}&password=${password}`, {
+    method: 'POST'
+  });
+
+  const data = await res.json();
+  alert(data.msg);
+}
+
+// ===== LOGIN =====
+async function login() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  const res = await fetch(`http://localhost:8000/api/login?username=${username}&password=${password}`, {
+    method: 'POST'
+  });
+
+  const data = await res.json();
+
+  if (data.user_id) {
+    userId = data.user_id;
+    alert("✅ Đăng nhập thành công!");
+  } else {
+    alert("❌ Sai tài khoản!");
+  }
+}
+
+// ===== CREATE ORDER =====
+async function createOrder() {
+  try {
+    if (!userId) {
+      alert("Bạn chưa đăng nhập!");
+      return;
+    }
+
+    const res = await fetch(`http://localhost:8000/api/create-order?type=Viettel&amount=50000&user_id=${userId}`, {
+      method: 'POST'
+    });
+
+    const data = await res.json();
+
+    if (!data.order_id) {
+      alert("❌ API lỗi!");
+      return;
+    }
+
+    orderId = data.order_id;
+
+    document.getElementById('content').innerText = data.content;
+    document.getElementById('status').innerText = "🔄 Đang chờ thanh toán...";
+    document.getElementById('status').className = "status pending";
+
+    checkStatusLoop();
+
+  } catch (err) {
+    alert("❌ Không gọi được backend!");
+    console.error(err);
+  }
+}
+
+// ===== FAKE PAY =====
+async function fakePay() {
+  if (!orderId) {
+    alert("Chưa tạo đơn!");
+    return;
+  }
+
+  await fetch(`http://localhost:8000/api/fake-pay/${orderId}`, {
+    method: 'POST'
+  });
+
+  alert("✅ Đã xác nhận thanh toán!");
+}
+
+// ===== CHECK STATUS =====
+async function checkStatusLoop() {
+  let interval = setInterval(async () => {
+    const res = await fetch(`http://localhost:8000/api/order/${orderId}`);
+    const data = await res.json();
+
+    if (data.status === "done") {
+      clearInterval(interval);
+      document.getElementById('status').innerText = "✅ Thành công";
+      document.getElementById('status').className = "status success";
+      getResult();
+    }
+
+    if (data.status === "timeout") {
+      clearInterval(interval);
+      document.getElementById('status').innerText = "❌ Hết thời gian";
+      document.getElementById('status').className = "status error";
+    }
+
+  }, 3000);
+}
+
+// ===== GET RESULT =====
+async function getResult() {
+  const res = await fetch(`http://localhost:8000/api/result/${orderId}`);
+  const data = await res.json();
+
+  document.getElementById('code').innerText = data.code;
+  document.getElementById('serial').innerText = data.serial;
+}
+</script>
+
+</body>
+</html>

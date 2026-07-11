@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Danh sách đơn</title>
+</head>
+<body style="font-family:Arial; padding:20px;">
+
+<h2>📦 Danh sách khách nhận quà</h2>
+
+<button onclick="loadData()">Tải dữ liệu</button>
+<button onclick="clearData()">Xóa tất cả</button>
+
+<ul id="list"></ul>
+
+<script>
+function loadData() {
+    const orders = JSON.parse(localStorage.getItem("orders")) || [];
+    const list = document.getElementById("list");
+
+    list.innerHTML = "";
+
+    orders.forEach((o, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <b>Đơn ${i+1}</b><br>
+            👤 ${o.name}<br>
+            📞 ${o.phone}<br>
+            📍 ${o.address}
+            <hr>
+        `;
+        list.appendChild(li);
+    });
+}
+
+function clearData() {
+    localStorage.removeItem("orders");
+    alert("Đã xóa dữ liệu!");
+    loadData();
+}
+</script>
+
+</body>
+</html>

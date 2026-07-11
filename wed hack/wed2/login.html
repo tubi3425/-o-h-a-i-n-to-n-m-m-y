@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<style>
+body {
+    background: linear-gradient(135deg, #1d2b64, #f8cdda);
+    color: white;
+    font-family: Arial;
+}
+
+/* hộp login */
+input {
+    border-radius: 8px;
+    border: none;
+    padding: 10px;
+}
+
+/* glow tiêu đề */
+h2 {
+    text-shadow: 0 0 10px cyan;
+}
+
+/* nút */
+button {
+    background: #00f2fe;
+    border: none;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+button:hover {
+    box-shadow: 0 0 15px cyan;
+}
+</style>
+<meta charset="UTF-8">
+<title>Đăng nhập</title>
+</head>
+<body style="text-align:center; margin-top:100px; font-family:Arial;">
+
+<h2>🔐 Đăng nhập</h2>
+
+<input id="user" placeholder="Tài khoản"><br><br>
+<input id="pass" type="password" placeholder="Mật khẩu"><br><br>
+
+<button onclick="login()">Đăng nhập</button>
+
+<script>
+function login() {
+    if(user.value && pass.value){
+        alert("Đăng nhập thành công!");
+        window.location.href = "gift.html";
+    } else {
+        alert("Nhập đầy đủ!");
+    }
+}
+</script>
+
+</body>
+</html>

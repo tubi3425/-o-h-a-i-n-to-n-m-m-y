@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Đăng nhập</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0f0f5;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    .card {
+      display: flex;
+      width: 860px;
+      max-width: 96vw;
+      min-height: 520px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    }
+
+    .left {
+      flex: 1;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: -60px;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      background: rgba(99,102,241,0.18);
+    }
+
+    .left::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; right: -40px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(236,72,153,0.14);
+    }
+
+    .brand-logo {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      border-radius: 14px;
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 1;
+    }
+
+    .brand-logo svg {
+      width: 26px; height: 26px;
+      stroke: white; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .left-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: #fff;
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 0.75rem;
+      position: relative; z-index: 1;
+    }
+
+    .left-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      line-height: 1.7;
+      position: relative; z-index: 1;
+    }
+
+    .heart {
+      font-size: 30px;
+      margin-top: 2rem;
+      position: relative; z-index: 1;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .dots {
+      display: flex; gap: 8px; margin-top: 1.2rem;
+      position: relative; z-index: 1;
+    }
+
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+    }
+    .dot.active { background: #6366f1; width: 24px; border-radius: 4px; }
+
+    .right {
+      flex: 1.1;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2.8rem 3rem;
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 0.35rem;
+    }
+
+    .login-sub {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 2rem;
+    }
+
+    .alert {
+      display: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13px;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .form-group { margin-bottom: 1.2rem; }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .form-hint {
+      font-size: 11.5px;
+      color: #b0a0c8;
+      margin-bottom: 6px;
+      font-style: italic;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      color: #111;
+      background: #f8f8fb;
+      border: 1px solid #e5e5ef;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+      background: #fff;
+    }
+
+    .form-input.error { border-color: #e24b4a; box-shadow: 0 0 0 3px rgba(226,75,74,0.1); }
+    .form-input.ok    { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.1); }
+
+    .pw-wrap { position: relative; }
+
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: #888; font-size: 12px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      padding: 4px 6px;
+      transition: color 0.15s;
+    }
+    .pw-toggle:hover { color: #6366f1; }
+
+    .btn-login {
+      width: 100%;
+      height: 46px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-top: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-login:hover { opacity: 0.88; }
+    .btn-login:active { transform: scale(0.98); }
+
+    .attempts-note {
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      color: #bbb;
+      margin-top: 0.2rem;
+    }
+    .attempts-note span { color: #e24b4a; font-weight: 600; }
+
+    /* Welcome screen */
+    .welcome-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1rem;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-emoji { font-size: 54px; animation: pulse 1.6s ease-in-out infinite; }
+
+    .welcome-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: #111;
+    }
+
+    .welcome-sub {
+      font-size: 14px;
+      color: #888;
+      line-height: 1.7;
+    }
+
+    .btn-logout {
+      margin-top: 0.6rem;
+      padding: 10px 28px;
+      background: none;
+      border: 1px solid #e5e5ef;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      color: #888;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-logout:hover { border-color: #6366f1; color: #6366f1; }
+
+    @media (max-width: 620px) {
+      .left { display: none; }
+      .right { padding: 2rem 1.6rem; border-radius: 18px; }
+      .card { border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <!-- LEFT PANEL -->
+  <div class="left">
+    <div class="brand-logo">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="left-title">Chỉ dành<br>cho hai mình 💜</div>
+    <div class="left-sub">Một nơi nhỏ xinh<br>chỉ chúng mình biết thôi</div>
+    <div class="heart">💗</div>
+    <div class="dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right">
+
+    <!-- FORM ĐĂNG NHẬP -->
+    <div id="loginForm">
+      <div class="login-title">Xin chào 👋</div>
+      <div class="login-sub">Hãy chứng minh bạn là người ấy nhé~</div>
+
+      <div class="alert alert-success" id="successMsg">💜 Đúng rồi! Chào mừng em đã về...</div>
+      <div class="alert alert-error"   id="errorMsg">Sai rồi nè~ Thử lại đi bạn ơi 🥺</div>
+
+      <div class="form-group">
+        <label class="form-label">Tên đăng nhập</label>
+        <div class="form-hint">Nhập ngày sinh nhật của bạn</div>
+        <input class="form-input" type="text" id="usernameInput" placeholder="vd: 15/03/1999" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <div class="form-hint">Nhập ngày chúng mình quen nhau</div>
+        <div class="pw-wrap">
+          <input class="form-input" type="password" id="pwInput"
+                 placeholder="vd: 20/11/2021" style="padding-right: 46px;"/>
+          <button class="pw-toggle" id="pwToggle" onclick="togglePw()">Hiện</button>
+        </div>
+      </div>
+
+      <button class="btn-login" onclick="handleLogin()">Đăng nhập 💜</button>
+
+      <div class="attempts-note" id="attemptsNote">
+        Đã sai <span id="attemptsCount">0</span> lần rồi đó nha 👀
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH CHÀO SAU ĐĂNG NHẬP -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-emoji">💜</div>
+      <div class="welcome-title">Em đã vào được rồi~</div>
+      <div class="welcome-sub">
+        Chào mừng em trở về<br>
+        nơi chỉ có hai mình mình biết 🌙
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ================================================================
+  //  ✏️  THAY ĐỔI THÔNG TIN ĐĂNG NHẬP TẠI ĐÂY
+  // ================================================================
+  const DUNG_TEN      = "22/04/2007";   // 👈 ngày sinh nhật (vd: "15/03/1999")
+  const DUNG_MAT_KHAU = "07/03/2026";         // 👈 ngày quen nhau  (vd: "20/11/2021")
+  // ================================================================
+
+  let soLanSai = 0;
+
+  function togglePw() {
+    const inp = document.getElementById('pwInput');
+    const btn = document.getElementById('pwToggle');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? 'Hiện' : 'Ẩn';
+  }
+
+  function handleLogin() {
+    const tenEl  = document.getElementById('usernameInput');
+    const pwEl   = document.getElementById('pwInput');
+    const success = document.getElementById('successMsg');
+    const error   = document.getElementById('errorMsg');
+    const note    = document.getElementById('attemptsNote');
+    const count   = document.getElementById('attemptsCount');
+
+    tenEl.classList.remove('error', 'ok');
+    pwEl.classList.remove('error', 'ok');
+    success.style.display = 'none';
+    error.style.display   = 'none';
+
+    const ten = tenEl.value.trim();
+    const mk  = pwEl.value.trim();
+
+    if (!ten || !mk) {
+      if (!ten) tenEl.classList.add('error');
+      if (!mk)  pwEl.classList.add('error');
+      error.textContent    = 'Điền đầy đủ thông tin nhé bạn ơi 🥺';
+      error.style.display  = 'block';
+      return;
+    }
+
+    if (ten === DUNG_TEN && mk === DUNG_MAT_KHAU) {
+      tenEl.classList.add('ok');
+      pwEl.classList.add('ok');
+      success.style.display = 'block';
+      setTimeout(() => {
+  	document.getElementById('loginForm').style.display    = 'none';
+  	document.getElementById('welcomeScreen').style.display = 'flex';
+
+  	window.location.href = "thanbai.html"; 
+      }, 1200);
+    } else {
+      soLanSai++;
+      tenEl.classList.add('error');
+      pwEl.classList.add('error');
+
+      if (ten !== DUNG_TEN && mk !== DUNG_MAT_KHAU) {
+        error.textContent = 'Cả tên lẫn mật khẩu đều sai rồi~ 😅';
+      } else if (ten !== DUNG_TEN) {
+        error.textContent = 'Tên đăng nhập chưa đúng nè 🤔';
+      } else {
+        error.textContent = 'Mật khẩu sai rồi, nhớ kỹ hơn nha~ 💭';
+      }
+
+      error.style.display = 'block';
+      note.style.display  = 'block';
+      count.textContent   = soLanSai;
+    }
+  }
+
+  function handleLogout() {
+    document.getElementById('welcomeScreen').style.display  = 'none';
+    document.getElementById('loginForm').style.display      = 'block';
+    document.getElementById('usernameInput').value = '';
+    document.getElementById('pwInput').value       = '';
+    document.getElementById('usernameInput').classList.remove('ok');
+    document.getElementById('pwInput').classList.remove('ok');
+    soLanSai = 0;
+    document.getElementById('attemptsNote').style.display = 'none';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+</script>
+
+
+</body>
+</html>

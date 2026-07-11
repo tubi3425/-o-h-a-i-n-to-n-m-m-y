@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Lê Quỳnh Bảo Hân - My Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Thêm thư viện thông báo đẹp mắt -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --love-red: #ff4d6d;
+            --love-pink: #ff85a2;
+            --soft-white: #fff5f7;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden; 
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--soft-white);
+        }
+
+        .slide-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform: translateX(50px);
+            padding: 20px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .hero-bg {
+            background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), 
+                        url('https://www.transparenttextures.com/patterns/hearts-pajamas.png');
+        }
+
+        .title-main {
+            font-family: 'Pacifico', cursive;
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            color: var(--love-red);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn {
+            background-color: var(--love-red);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 30px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            z-index: 100;
+        }
+
+        .nav-btn:hover {
+            background-color: #d90429;
+            transform: scale(1.05);
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            animation: fly 4s linear forwards;
+        }
+
+        @keyframes fly {
+            to {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .letter-paper {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            padding: 40px;
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: #333;
+            border-top: 5px solid var(--love-red);
+        }
+
+        .progress-dots {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: #ccc;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background: var(--love-red);
+            width: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container">
+        <!-- Slide 1: Welcome -->
+        <div class="slide active hero-bg" id="slide-1">
+            <div class="mb-4 text-pink-500 font-semibold tracking-widest uppercase">Gửi người con gái anh thương</div>
+            <h1 class="title-main">Happy Birthday</h1>
+            <div class="text-4xl md:text-5xl font-bold mt-2 text-gray-800">Lê Quỳnh Bảo Hân</div>
+            <p class="mt-4 text-gray-600">Anh có một điều bất ngờ dành cho em...</p>
+            <button class="nav-btn" onclick="nextSlide()">Khám phá ngay ❤️</button>
+        </div>
+
+        <!-- Slide 2: Lời chúc 1 -->
+        <div class="slide" id="slide-2">
+            <h2 class="text-3xl font-bold text-pink-600 mb-6">Tuổi mới rực rỡ</h2>
+            <div class="max-w-md bg-white p-8 rounded-3xl shadow-xl">
+                <p class="text-lg italic text-gray-700">"Chúc Bảo Hân của anh tuổi mới ngày càng xinh đẹp, luôn giữ được nụ cười hồn nhiên này trên môi nhé. Thế giới có thể xoay vần, nhưng vị trí của em trong lòng anh là bất biến."</p>
+            </div>
+            <button class="nav-btn" onclick="nextSlide()">Tiếp tục ➔</button>
+        </div>
+
+        <!-- Slide 3: Lời chúc 2 -->
+        <div class="slide" id="slide-3">
+            <h2 class="text-3xl font-bold text-pink-600 mb-6">Chỗ dựa vững chắc</h2>
+            <div class="max-w-md bg-white p-8 rounded-3xl shadow-xl">
+                <p class="text-lg italic text-gray-700">"Cảm ơn em đã xuất hiện và chấp nhận yêu một người như anh. Dù sau này có khó khăn thế nào, hãy nhớ rằng anh luôn ở ngay sau lưng em, sẵn sàng ôm em vào lòng."</p>
+            </div>
+            <button class="nav-btn" onclick="nextSlide()">Xem điều cuối cùng ➔</button>
+        </div>
+
+        <!-- Slide 4: Thư tay & Nút bất ngờ -->
+        <div class="slide" id="slide-4">
+            <div class="letter-paper mb-6">
+                <p>Bảo Hân à,</p>
+                <p>Anh đã suy nghĩ rất lâu để viết những dòng này. Sinh nhật em, anh không chỉ muốn tặng quà, mà muốn tặng cả trái tim này cho em. Mong rằng chúng mình sẽ cùng nhau đón thêm thật nhiều sinh nhật nữa.</p>
+                <p>Yêu em hơn tất cả những gì anh có thể nói.</p>
+                <p class="text-right mt-4">— Người thương của em ❤️</p>
+            </div>
+            <button class="nav-btn" onclick="showSurprise()">Nhấn để nhận điều bất ngờ 🎁</button>
+        </div>
+    </div>
+
+    <!-- Thanh tiến trình -->
+    <div class="progress-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 4;
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                if (index === currentSlide - 1) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+                currentSlide++;
+                document.getElementById(`slide-${currentSlide}`).classList.add('active');
+                updateDots();
+                burstHearts(15);
+            }
+        }
+
+        // Hàm hiển thị điều bất ngờ cuối cùng
+        function showSurprise() {
+            burstHearts(50); // Bùng nổ nhiều trái tim hơn
+            
+            Swal.fire({
+                title: 'Chúc mừng sinh nhật em yêu!',
+                text: 'Anh yêu Bảo Hân nhất trên đời! Tối nay mình đi hẹn hò nhé? ❤️',
+                imageUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Love',
+                imageWidth: 100,
+                imageHeight: 100,
+                confirmButtonText: 'Em đồng ý! 🥰',
+                confirmButtonColor: '#ff4d6d',
+                backdrop: `
+                    rgba(255, 182, 193, 0.4)
+                    url("https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHIybTVqZHB4bmR4Z3J4Z3J4Z3J4Z3J4Z3J4Z3J4Z3J4Z3J4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1z/3o7TKoWXm3okO1kgHC/giphy.gif")
+                    left top
+                    no-repeat
+                `
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Nếu cô ấy nhấn đồng ý, có thể quay lại slide đầu hoặc thực hiện hành động khác
+                    location.reload(); 
+                }
+            });
+        }
+
+        function burstHearts(count) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-particle';
+                    heart.innerHTML = ['❤️', '💖', '💗', '💕', '🥰', '🌹'][Math.floor(Math.random() * 6)];
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '100vh';
+                    heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                    heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+        // Phím mũi tên
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < totalSlides) nextSlide();
+                else if (currentSlide === totalSlides) showSurprise();
+            }
+        });
+
+        // Trái tim rơi nhẹ nền
+        setInterval(() => {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.style.opacity = '0.3';
+            heart.innerHTML = '🌸';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.animation = `fly ${Math.random() * 5 + 5}s linear forwards`;
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 10000);
+        }, 800);
+    </script>
+</body>
+</html>

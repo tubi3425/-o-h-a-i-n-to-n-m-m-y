@@ -1,0 +1,629 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary);background:var(--color-background-tertiary)}
+.app{display:flex;flex-direction:column;min-height:600px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);position:sticky;top:0;z-index:10}
+.nav-logo{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid transparent;cursor:pointer;font-size:13px;background:transparent;color:var(--color-text-secondary);transition:all .15s}
+.nav-tab.active{background:var(--color-background-secondary);border-color:var(--color-border-tertiary);color:var(--color-text-primary)}
+.nav-tab:hover:not(.active){background:var(--color-background-secondary)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-blue{background:#E6F1FB;color:#185FA5}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.content{padding:20px;flex:1}
+.page{display:none}
+.page.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px 20px;margin-bottom:12px}
+.card-sm{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 16px}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:500}
+.metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.section-title{font-size:15px;font-weight:500;margin-bottom:12px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card-type{border:1.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;cursor:pointer;transition:all .15s;background:var(--color-background-primary);text-align:center}
+.card-type:hover{border-color:#185FA5;background:#E6F1FB}
+.card-type.selected{border-color:#185FA5;background:#E6F1FB}
+.card-type-icon{font-size:24px;margin-bottom:6px}
+.card-type-name{font-size:13px;font-weight:500}
+.card-type-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.denom-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.denom-btn{border:1.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;cursor:pointer;text-align:center;font-size:13px;font-weight:500;background:var(--color-background-primary);color:var(--color-text-primary);transition:all .15s}
+.denom-btn:hover{border-color:#185FA5}
+.denom-btn.selected{border-color:#185FA5;background:#E6F1FB;color:#185FA5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);cursor:pointer;font-size:13px;font-weight:500;background:transparent;color:var(--color-text-primary);transition:all .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:#185FA5;border-color:#185FA5;color:#fff}
+.btn-primary:hover{background:#0C447C;border-color:#0C447C}
+.btn-danger{background:#A32D2D;border-color:#A32D2D;color:#fff}
+.btn-danger:hover{background:#791F1F}
+.btn-full{width:100%}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:14px 0}
+.label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.value{font-size:14px;font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.step-bar{display:flex;align-items:center;gap:0;margin-bottom:20px}
+.step{display:flex;align-items:center;gap:6px;font-size:12px}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.step-num.done{background:#185FA5;color:#fff}
+.step-num.active{background:#E6F1FB;color:#185FA5;border:1.5px solid #185FA5}
+.step-num.idle{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.step-line{flex:1;height:1px;background:var(--color-border-tertiary);margin:0 6px;min-width:20px}
+.qr-box{width:120px;height:120px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;background:var(--color-background-secondary);margin:0 auto 12px}
+.countdown{text-align:center;font-size:22px;font-weight:500;color:#185FA5;margin:8px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+td{padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.input-field{width:100%;padding:8px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);outline:none;margin-bottom:10px}
+.input-field:focus{border-color:#185FA5}
+select.input-field{cursor:pointer}
+.alert-success{background:#EAF3DE;border:0.5px solid #639922;border-radius:var(--border-radius-md);padding:12px 16px;color:#3B6D11;font-size:13px;margin-bottom:12px}
+.alert-warn{background:#FAEEDA;border:0.5px solid #BA7517;border-radius:var(--border-radius-md);padding:12px 16px;color:#854F0B;font-size:13px;margin-bottom:12px}
+.code-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 14px;font-family:var(--font-mono);font-size:13px;letter-spacing:1px;margin:6px 0}
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:60px;margin-top:8px}
+.bar{flex:1;border-radius:3px 3px 0 0;min-width:8px;transition:opacity .2s}
+.bar:hover{opacity:.75}
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:#185FA5}
+.log-item{display:flex;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.log-item:last-child{border-bottom:none}
+.log-time{color:var(--color-text-tertiary);min-width:70px}
+.log-dot{width:8px;height:8px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.dot-green{background:#639922}
+.dot-amber{background:#BA7517}
+.dot-red{background:#E24B4A}
+.dot-blue{background:#185FA5}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--color-text-secondary)}
+.empty-state-icon{font-size:32px;margin-bottom:8px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1D9E75;color:#fff;padding:10px 16px;border-radius:var(--border-radius-md);font-size:13px;z-index:999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500}
+.sidebar-section{margin-bottom:16px}
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--color-text-secondary)}
+</style>
+
+<div class="app">
+<nav class="nav">
+  <div class="nav-logo">CardShop VN</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('buy')">Mua thẻ</button>
+    <button class="nav-tab" onclick="showPage('history')">Lịch sử</button>
+    <button class="nav-tab" onclick="showPage('admin')">Admin</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="avatar" style="background:#E6F1FB;color:#185FA5">U</div>
+    <span style="font-size:13px;color:var(--color-text-secondary)">user_001</span>
+  </div>
+</nav>
+
+<div class="content">
+
+<div id="page-buy" class="page active">
+  <div class="step-bar">
+    <div class="step"><div class="step-num active" id="sn1">1</div><span id="sl1" style="color:#185FA5">Chọn thẻ</span></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-num idle" id="sn2">2</div><span id="sl2" style="color:var(--color-text-secondary)">Thanh toán</span></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-num idle" id="sn3">3</div><span id="sl3" style="color:var(--color-text-secondary)">Nhận thẻ</span></div>
+  </div>
+
+  <div id="step1">
+    <p class="section-title">Chọn loại thẻ</p>
+    <div class="three-col" style="margin-bottom:16px">
+      <div class="card-type" onclick="selectType(this,'Viettel')"><div class="card-type-icon">V</div><div class="card-type-name">Viettel</div><div class="card-type-sub">48 thẻ còn</div></div>
+      <div class="card-type" onclick="selectType(this,'Mobifone')"><div class="card-type-icon">M</div><div class="card-type-name">Mobifone</div><div class="card-type-sub">32 thẻ còn</div></div>
+      <div class="card-type" onclick="selectType(this,'Vinaphone')"><div class="card-type-icon">V2</div><div class="card-type-name">Vinaphone</div><div class="card-type-sub">25 thẻ còn</div></div>
+      <div class="card-type" onclick="selectType(this,'Garena')"><div class="card-type-icon">G</div><div class="card-type-name">Garena</div><div class="card-type-sub">60 thẻ còn</div></div>
+      <div class="card-type" onclick="selectType(this,'Zing')"><div class="card-type-icon">Z</div><div class="card-type-name">Zing</div><div class="card-type-sub">18 thẻ còn</div></div>
+      <div class="card-type" onclick="selectType(this,'Steam')"><div class="card-type-icon">S</div><div class="card-type-name">Steam</div><div class="card-type-sub">12 thẻ còn</div></div>
+    </div>
+
+    <div id="denom-section" style="display:none">
+      <p class="section-title">Chọn mệnh giá</p>
+      <div class="denom-grid">
+        <div class="denom-btn" onclick="selectDenom(this,10000)">10.000đ</div>
+        <div class="denom-btn" onclick="selectDenom(this,20000)">20.000đ</div>
+        <div class="denom-btn" onclick="selectDenom(this,50000)">50.000đ</div>
+        <div class="denom-btn" onclick="selectDenom(this,100000)">100.000đ</div>
+        <div class="denom-btn" onclick="selectDenom(this,200000)">200.000đ</div>
+        <div class="denom-btn" onclick="selectDenom(this,500000)">500.000đ</div>
+      </div>
+    </div>
+
+    <div id="order-summary" style="display:none;margin-top:16px">
+      <div class="card">
+        <p class="section-title" style="margin-bottom:10px">Tóm tắt đơn hàng</p>
+        <div class="info-row"><span class="info-label">Loại thẻ</span><span id="sum-type" class="value"></span></div>
+        <div class="info-row"><span class="info-label">Mệnh giá</span><span id="sum-denom" class="value"></span></div>
+        <div class="info-row"><span class="info-label">Số lượng</span><span class="value">1 thẻ</span></div>
+        <div class="info-row"><span class="info-label">Tổng tiền</span><span id="sum-total" style="font-size:16px;font-weight:500;color:#185FA5"></span></div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="goPayment()">Tiến hành thanh toán</button>
+    </div>
+  </div>
+
+  <div id="step2" style="display:none">
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <p class="section-title" style="margin-bottom:12px">Thông tin chuyển khoản</p>
+          <div class="info-row"><span class="info-label">Phương thức</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn" id="pay-momo" onclick="setPayMethod('momo')" style="padding:4px 12px;font-size:12px">Momo</button>
+              <button class="btn" id="pay-bank" onclick="setPayMethod('bank')" style="padding:4px 12px;font-size:12px">Ngân hàng</button>
+            </div>
+          </div>
+          <div class="info-row"><span class="info-label">Số tài khoản</span><span id="pay-account" class="value">0901234567</span></div>
+          <div class="info-row"><span class="info-label">Chủ TK</span><span id="pay-name" class="value">CARDSHOP VN</span></div>
+          <div class="info-row"><span class="info-label">Số tiền</span><span id="pay-amount" style="font-size:15px;font-weight:500;color:#185FA5"></span></div>
+          <div class="info-row"><span class="info-label">Nội dung CK</span></div>
+          <div class="code-box" id="pay-content">CARDSHOP_ORD0042</div>
+          <div class="alert-warn" style="margin-top:10px;margin-bottom:0">Vui lòng chuyển đúng nội dung để hệ thống xác nhận tự động</div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="text-align:center">
+          <p class="section-title" style="margin-bottom:10px">Quét QR</p>
+          <div class="qr-box">
+            <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+              <rect x="5" y="5" width="28" height="28" rx="2" fill="none" stroke="var(--color-text-primary)" stroke-width="2"/>
+              <rect x="11" y="11" width="16" height="16" rx="1" fill="var(--color-text-primary)"/>
+              <rect x="47" y="5" width="28" height="28" rx="2" fill="none" stroke="var(--color-text-primary)" stroke-width="2"/>
+              <rect x="53" y="11" width="16" height="16" rx="1" fill="var(--color-text-primary)"/>
+              <rect x="5" y="47" width="28" height="28" rx="2" fill="none" stroke="var(--color-text-primary)" stroke-width="2"/>
+              <rect x="11" y="53" width="16" height="16" rx="1" fill="var(--color-text-primary)"/>
+              <rect x="47" y="47" width="6" height="6" fill="var(--color-text-primary)"/>
+              <rect x="57" y="47" width="6" height="6" fill="var(--color-text-primary)"/>
+              <rect x="47" y="57" width="6" height="6" fill="var(--color-text-primary)"/>
+              <rect x="67" y="57" width="6" height="6" fill="var(--color-text-primary)"/>
+              <rect x="57" y="67" width="6" height="6" fill="var(--color-text-primary)"/>
+              <rect x="67" y="67" width="6" height="6" fill="var(--color-text-primary)"/>
+            </svg>
+          </div>
+          <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Còn lại</p>
+          <div class="countdown" id="timer">14:58</div>
+          <p style="font-size:11px;color:var(--color-text-secondary)">Đơn tự huỷ khi hết giờ</p>
+        </div>
+        <div class="card" style="margin-top:0">
+          <div class="row"><span style="font-size:13px;color:var(--color-text-secondary)">Trạng thái</span><span class="badge badge-amber" id="pay-status">Chờ thanh toán</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="pay-progress" style="width:5%"></div></div>
+          <p style="font-size:11px;color:var(--color-text-secondary);margin-top:6px">Đang kiểm tra giao dịch...</p>
+          <button class="btn btn-primary btn-full" style="margin-top:10px" onclick="simulatePay()">Giả lập thanh toán</button>
+          <button class="btn btn-full" style="margin-top:6px" onclick="backToSelect()">Huỷ đơn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="step3" style="display:none">
+    <div class="card" style="max-width:480px;margin:0 auto">
+      <div style="text-align:center;padding:10px 0 16px">
+        <div style="width:48px;height:48px;border-radius:50%;background:#EAF3DE;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:22px">✓</div>
+        <p style="font-size:16px;font-weight:500;margin-bottom:4px">Thanh toán thành công!</p>
+        <p style="font-size:12px;color:var(--color-text-secondary)">Thẻ đã được giao tự động</p>
+      </div>
+      <div class="divider"></div>
+      <div class="info-row"><span class="info-label">Loại thẻ</span><span id="result-type" class="value"></span></div>
+      <div class="info-row"><span class="info-label">Mệnh giá</span><span id="result-denom" class="value"></span></div>
+      <div class="info-row"><span class="info-label">Mã thẻ</span></div>
+      <div class="code-box" id="result-code"></div>
+      <div class="info-row" style="margin-top:6px"><span class="info-label">Serial</span></div>
+      <div class="code-box" id="result-serial"></div>
+      <div class="info-row"><span class="info-label">Đơn hàng</span><span class="value" id="result-order"></span></div>
+      <div class="info-row"><span class="info-label">Thời gian</span><span class="value" id="result-time"></span></div>
+      <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="backToSelect()">Mua thêm</button>
+    </div>
+  </div>
+</div>
+
+<div id="page-history" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <p class="section-title" style="margin:0">Lịch sử đơn hàng</p>
+    <div style="display:flex;gap:6px">
+      <select class="input-field" style="width:auto;margin:0;padding:6px 10px">
+        <option>Tất cả</option><option>Thành công</option><option>Đang chờ</option><option>Đã huỷ</option>
+      </select>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mã đơn</th><th>Loại thẻ</th><th>Mệnh giá</th><th>Thanh toán</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>#ORD0042</td><td>Viettel</td><td>50.000đ</td><td>Momo</td><td>08/04 10:22</td><td><span class="badge badge-green">Thành công</span></td><td><button class="btn" style="padding:3px 10px;font-size:11px" onclick="viewOrder('ORD0042','Viettel','50.000đ','4512 8734 9201','SN20240408001')">Xem</button></td></tr>
+          <tr><td>#ORD0041</td><td>Garena</td><td>100.000đ</td><td>Ngân hàng</td><td>07/04 15:44</td><td><span class="badge badge-green">Thành công</span></td><td><button class="btn" style="padding:3px 10px;font-size:11px" onclick="viewOrder('ORD0041','Garena','100.000đ','7823 4521 0034','SN20240407023')">Xem</button></td></tr>
+          <tr><td>#ORD0040</td><td>Steam</td><td>200.000đ</td><td>Momo</td><td>06/04 09:11</td><td><span class="badge badge-amber">Đang xử lý</span></td><td><button class="btn" style="padding:3px 10px;font-size:11px">Xem</button></td></tr>
+          <tr><td>#ORD0039</td><td>Mobifone</td><td>20.000đ</td><td>Momo</td><td>05/04 18:30</td><td><span class="badge badge-red">Đã huỷ</span></td><td><button class="btn" style="padding:3px 10px;font-size:11px">Xem</button></td></tr>
+          <tr><td>#ORD0038</td><td>Zing</td><td>50.000đ</td><td>Ngân hàng</td><td>04/04 12:00</td><td><span class="badge badge-green">Thành công</span></td><td><button class="btn" style="padding:3px 10px;font-size:11px" onclick="viewOrder('ORD0038','Zing','50.000đ','9034 1122 5500','SN20240404012')">Xem</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="order-detail" style="display:none;margin-top:14px">
+    <div class="card" style="max-width:460px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <p class="section-title" style="margin:0">Chi tiết đơn hàng</p>
+        <button class="btn" style="padding:4px 10px;font-size:12px" onclick="document.getElementById('order-detail').style.display='none'">Đóng</button>
+      </div>
+      <div class="info-row"><span class="info-label">Mã đơn</span><span class="value" id="od-id"></span></div>
+      <div class="info-row"><span class="info-label">Loại thẻ</span><span class="value" id="od-type"></span></div>
+      <div class="info-row"><span class="info-label">Mệnh giá</span><span class="value" id="od-denom"></span></div>
+      <div class="info-row"><span class="info-label">Mã thẻ</span></div>
+      <div class="code-box" id="od-code"></div>
+      <div class="info-row"><span class="info-label">Serial</span></div>
+      <div class="code-box" id="od-serial"></div>
+      <div class="info-row"><span class="info-label">Trạng thái</span><span class="badge badge-green">Thành công</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-admin" class="page">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+    <div class="avatar" style="background:#FAEEDA;color:#854F0B;width:36px;height:36px;font-size:13px">A</div>
+    <div><p style="font-size:15px;font-weight:500;line-height:1.2">Dashboard Admin</p><p style="font-size:12px;color:var(--color-text-secondary)">Hôm nay: 08/04/2026</p></div>
+    <div style="flex:1"></div>
+    <div style="display:flex;gap:6px">
+      <button class="nav-tab active" onclick="showAdminTab('dashboard',this)">Tổng quan</button>
+      <button class="nav-tab" onclick="showAdminTab('cards',this)">Kho thẻ</button>
+      <button class="nav-tab" onclick="showAdminTab('orders',this)">Đơn hàng</button>
+      <button class="nav-tab" onclick="showAdminTab('logs',this)">Nhật ký</button>
+    </div>
+  </div>
+
+  <div id="admin-dashboard">
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Doanh thu hôm nay</div><div class="metric-value" style="color:#185FA5">8.4M</div><div class="metric-sub">+12% so hôm qua</div></div>
+      <div class="metric"><div class="metric-label">Tổng đơn hàng</div><div class="metric-value">247</div><div class="metric-sub">42 đơn hôm nay</div></div>
+      <div class="metric"><div class="metric-label">Thẻ trong kho</div><div class="metric-value">195</div><div class="metric-sub">6 loại thẻ</div></div>
+      <div class="metric"><div class="metric-label">Tỉ lệ thành công</div><div class="metric-value" style="color:#3B6D11">96.7%</div><div class="metric-sub">8 lỗi trong tháng</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <p class="section-title">Doanh thu 7 ngày</p>
+        <div class="mini-chart" id="revenue-chart"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px">
+          <span id="chart-days" style="font-size:10px;color:var(--color-text-secondary);display:flex;gap:4px;flex:1;justify-content:space-between"></span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="section-title">Thẻ bán theo loại</p>
+        <div id="type-stats"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <p class="section-title">Đơn hàng gần nhất</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã đơn</th><th>User</th><th>Loại</th><th>Tiền</th><th>Phương thức</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td>#ORD0042</td><td>user_001</td><td>Viettel 50k</td><td>50.000đ</td><td>Momo</td><td><span class="badge badge-green">Thành công</span></td></tr>
+            <tr><td>#ORD0041</td><td>user_002</td><td>Garena 100k</td><td>100.000đ</td><td>Ngân hàng</td><td><span class="badge badge-green">Thành công</span></td></tr>
+            <tr><td>#ORD0040</td><td>user_003</td><td>Steam 200k</td><td>200.000đ</td><td>Momo</td><td><span class="badge badge-amber">Đang xử lý</span></td></tr>
+            <tr><td>#ORD0039</td><td>user_001</td><td>Mobifone 20k</td><td>20.000đ</td><td>Momo</td><td><span class="badge badge-red">Đã huỷ</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-cards" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <p class="section-title" style="margin:0">Quản lý kho thẻ</p>
+      <button class="btn btn-primary" onclick="toggleAddCard()">+ Thêm thẻ</button>
+    </div>
+
+    <div id="add-card-form" style="display:none;margin-bottom:14px">
+      <div class="card">
+        <p style="font-size:14px;font-weight:500;margin-bottom:12px">Thêm thẻ mới</p>
+        <div class="two-col">
+          <div>
+            <div class="label">Loại thẻ</div>
+            <select class="input-field" id="new-type"><option>Viettel</option><option>Mobifone</option><option>Vinaphone</option><option>Garena</option><option>Zing</option><option>Steam</option></select>
+            <div class="label">Mệnh giá</div>
+            <select class="input-field" id="new-value"><option>10.000đ</option><option>20.000đ</option><option>50.000đ</option><option>100.000đ</option><option>200.000đ</option><option>500.000đ</option></select>
+          </div>
+          <div>
+            <div class="label">Mã thẻ</div>
+            <input class="input-field" id="new-code" placeholder="Nhập mã thẻ..." />
+            <div class="label">Serial</div>
+            <input class="input-field" id="new-serial" placeholder="Nhập serial..." />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="addCard()">Lưu thẻ</button>
+          <button class="btn" onclick="toggleAddCard()">Huỷ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Loại</th><th>Mệnh giá</th><th>Mã thẻ</th><th>Serial</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+          <tbody id="cards-table">
+            <tr><td>#C001</td><td>Viettel</td><td>50.000đ</td><td>4512 8734 9201</td><td>SN20240408001</td><td><span class="badge badge-green">Còn</span></td><td><button class="btn btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteCard(this)">Xoá</button></td></tr>
+            <tr><td>#C002</td><td>Garena</td><td>100.000đ</td><td>7823 4521 0034</td><td>SN20240407023</td><td><span class="badge badge-gray">Đã bán</span></td><td><button class="btn" style="padding:3px 8px;font-size:11px" disabled>Xoá</button></td></tr>
+            <tr><td>#C003</td><td>Steam</td><td>200.000đ</td><td>3301 9988 1234</td><td>SN20240406011</td><td><span class="badge badge-green">Còn</span></td><td><button class="btn btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteCard(this)">Xoá</button></td></tr>
+            <tr><td>#C004</td><td>Zing</td><td>50.000đ</td><td>9034 1122 5500</td><td>SN20240404012</td><td><span class="badge badge-gray">Đã bán</span></td><td><button class="btn" style="padding:3px 8px;font-size:11px" disabled>Xoá</button></td></tr>
+            <tr><td>#C005</td><td>Mobifone</td><td>20.000đ</td><td>1234 5678 9012</td><td>SN20240401099</td><td><span class="badge badge-green">Còn</span></td><td><button class="btn btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteCard(this)">Xoá</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-orders" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <p class="section-title" style="margin:0">Quản lý đơn hàng</p>
+      <div style="display:flex;gap:6px">
+        <select class="input-field" style="width:auto;margin:0;padding:6px 10px" onchange="filterOrders(this.value)">
+          <option value="all">Tất cả</option><option value="done">Thành công</option><option value="pending">Đang xử lý</option><option value="cancel">Đã huỷ</option>
+        </select>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã đơn</th><th>User</th><th>Loại thẻ</th><th>Tiền</th><th>Phương thức</th><th>Thời gian</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+          <tbody id="orders-table">
+            <tr data-status="done"><td>#ORD0042</td><td>user_001</td><td>Viettel 50k</td><td>50.000đ</td><td>Momo</td><td>08/04 10:22</td><td><span class="badge badge-green">Thành công</span></td><td><button class="btn" style="padding:3px 8px;font-size:11px">Chi tiết</button></td></tr>
+            <tr data-status="done"><td>#ORD0041</td><td>user_002</td><td>Garena 100k</td><td>100.000đ</td><td>Ngân hàng</td><td>07/04 15:44</td><td><span class="badge badge-green">Thành công</span></td><td><button class="btn" style="padding:3px 8px;font-size:11px">Chi tiết</button></td></tr>
+            <tr data-status="pending"><td>#ORD0040</td><td>user_003</td><td>Steam 200k</td><td>200.000đ</td><td>Momo</td><td>06/04 09:11</td><td><span class="badge badge-amber">Đang xử lý</span></td><td><button class="btn btn-primary" style="padding:3px 8px;font-size:11px" onclick="resolveOrder(this)">Xử lý</button></td></tr>
+            <tr data-status="cancel"><td>#ORD0039</td><td>user_001</td><td>Mobifone 20k</td><td>20.000đ</td><td>Momo</td><td>05/04 18:30</td><td><span class="badge badge-red">Đã huỷ</span></td><td><button class="btn" style="padding:3px 8px;font-size:11px">Chi tiết</button></td></tr>
+            <tr data-status="done"><td>#ORD0038</td><td>user_004</td><td>Zing 50k</td><td>50.000đ</td><td>Ngân hàng</td><td>04/04 12:00</td><td><span class="badge badge-green">Thành công</span></td><td><button class="btn" style="padding:3px 8px;font-size:11px">Chi tiết</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-logs" style="display:none">
+    <p class="section-title">Nhật ký hệ thống</p>
+    <div class="card">
+      <div id="log-list">
+        <div class="log-item"><div class="log-dot dot-green"></div><div class="log-time">10:22:34</div><div>Giao thẻ thành công cho user_001 — #ORD0042 — Viettel 50k</div></div>
+        <div class="log-item"><div class="log-dot dot-blue"></div><div class="log-time">10:22:29</div><div>Xác nhận thanh toán Momo — 50.000đ — CARDSHOP_ORD0042</div></div>
+        <div class="log-item"><div class="log-dot dot-blue"></div><div class="log-time">10:20:01</div><div>Tạo đơn hàng #ORD0042 — user_001</div></div>
+        <div class="log-item"><div class="log-dot dot-green"></div><div class="log-time">09:44:11</div><div>Giao thẻ thành công cho user_002 — #ORD0041 — Garena 100k</div></div>
+        <div class="log-item"><div class="log-dot dot-amber"></div><div class="log-time">09:10:05</div><div>Cảnh báo: Đơn #ORD0040 chờ quá 5 phút — chưa xác nhận thanh toán</div></div>
+        <div class="log-item"><div class="log-dot dot-red"></div><div class="log-time">08:30:55</div><div>Lỗi: Đơn #ORD0039 bị huỷ — hết thời gian thanh toán</div></div>
+        <div class="log-item"><div class="log-dot dot-blue"></div><div class="log-time">08:00:00</div><div>Hệ thống khởi động — polling Momo & Ngân hàng mỗi 5 giây</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var selType='', selDenom=0, payMethod='momo', timerSec=899, timerInt=null, payInt=null, progVal=5;
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    t.classList.toggle('active', ['buy','history','admin'][i]===p);
+  });
+}
+
+function selectType(el, type){
+  document.querySelectorAll('.card-type').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  selType=type;
+  document.getElementById('denom-section').style.display='block';
+  document.getElementById('order-summary').style.display='none';
+  document.querySelectorAll('.denom-btn').forEach(x=>x.classList.remove('selected'));
+  selDenom=0;
+}
+
+function selectDenom(el, val){
+  document.querySelectorAll('.denom-btn').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  selDenom=val;
+  if(selType){
+    document.getElementById('sum-type').textContent=selType;
+    document.getElementById('sum-denom').textContent=val.toLocaleString('vi-VN')+'đ';
+    document.getElementById('sum-total').textContent=val.toLocaleString('vi-VN')+'đ';
+    document.getElementById('order-summary').style.display='block';
+  }
+}
+
+function goPayment(){
+  if(!selType||!selDenom){showToast('Vui lòng chọn loại thẻ và mệnh giá');return;}
+  document.getElementById('step1').style.display='none';
+  document.getElementById('step2').style.display='block';
+  document.getElementById('sn1').className='step-num done';document.getElementById('sl1').style.color='';
+  document.getElementById('sn2').className='step-num active';document.getElementById('sl2').style.color='#185FA5';
+  document.getElementById('pay-amount').textContent=selDenom.toLocaleString('vi-VN')+'đ';
+  timerSec=899;progVal=5;
+  document.getElementById('pay-progress').style.width='5%';
+  document.getElementById('pay-status').textContent='Chờ thanh toán';
+  document.getElementById('pay-status').className='badge badge-amber';
+  clearInterval(timerInt);
+  timerInt=setInterval(function(){
+    timerSec--;
+    if(timerSec<0){clearInterval(timerInt);document.getElementById('timer').textContent='Hết giờ';return;}
+    var m=Math.floor(timerSec/60),s=timerSec%60;
+    document.getElementById('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  },1000);
+}
+
+function setPayMethod(m){
+  payMethod=m;
+  var isMomo=m==='momo';
+  document.getElementById('pay-account').textContent=isMomo?'0901234567':'VPB 1234 5678 9012';
+  document.getElementById('pay-name').textContent=isMomo?'CARDSHOP VN':'CTY CARDSHOP VN';
+  document.getElementById('pay-momo').style.fontWeight=isMomo?'500':'400';
+  document.getElementById('pay-bank').style.fontWeight=isMomo?'400':'500';
+}
+
+function simulatePay(){
+  clearInterval(payInt);
+  var p=5;
+  document.getElementById('pay-status').textContent='Đang xác nhận...';
+  document.getElementById('pay-status').className='badge badge-blue';
+  payInt=setInterval(function(){
+    p+=Math.floor(Math.random()*20)+10;
+    if(p>100)p=100;
+    document.getElementById('pay-progress').style.width=p+'%';
+    if(p>=100){
+      clearInterval(payInt);clearInterval(timerInt);
+      setTimeout(showResult,400);
+    }
+  },350);
+}
+
+function showResult(){
+  document.getElementById('step2').style.display='none';
+  document.getElementById('step3').style.display='block';
+  document.getElementById('sn2').className='step-num done';document.getElementById('sl2').style.color='';
+  document.getElementById('sn3').className='step-num active';document.getElementById('sl3').style.color='#185FA5';
+  var code=generateCode(), serial='SN'+Date.now().toString().slice(-10);
+  document.getElementById('result-type').textContent=selType;
+  document.getElementById('result-denom').textContent=selDenom.toLocaleString('vi-VN')+'đ';
+  document.getElementById('result-code').textContent=code;
+  document.getElementById('result-serial').textContent=serial;
+  document.getElementById('result-order').textContent='#ORD0043';
+  document.getElementById('result-time').textContent=new Date().toLocaleString('vi-VN');
+  showToast('Thanh toán thành công! Thẻ đã được giao.');
+}
+
+function generateCode(){
+  var chars='0123456789',r='';
+  for(var i=0;i<16;i++){r+=chars[Math.floor(Math.random()*10)];if(i===3||i===7||i===11)r+=' ';}
+  return r;
+}
+
+function backToSelect(){
+  clearInterval(timerInt);clearInterval(payInt);
+  document.getElementById('step1').style.display='block';
+  document.getElementById('step2').style.display='none';
+  document.getElementById('step3').style.display='none';
+  document.querySelectorAll('.card-type').forEach(x=>x.classList.remove('selected'));
+  document.querySelectorAll('.denom-btn').forEach(x=>x.classList.remove('selected'));
+  document.getElementById('denom-section').style.display='none';
+  document.getElementById('order-summary').style.display='none';
+  document.getElementById('sn1').className='step-num active';document.getElementById('sl1').style.color='#185FA5';
+  document.getElementById('sn2').className='step-num idle';document.getElementById('sl2').style.color='var(--color-text-secondary)';
+  document.getElementById('sn3').className='step-num idle';document.getElementById('sl3').style.color='var(--color-text-secondary)';
+  selType='';selDenom=0;
+}
+
+function viewOrder(id,type,denom,code,serial){
+  document.getElementById('od-id').textContent='#'+id;
+  document.getElementById('od-type').textContent=type;
+  document.getElementById('od-denom').textContent=denom;
+  document.getElementById('od-code').textContent=code;
+  document.getElementById('od-serial').textContent=serial;
+  document.getElementById('order-detail').style.display='block';
+}
+
+function showAdminTab(tab, el){
+  ['dashboard','cards','orders','logs'].forEach(t=>{
+    document.getElementById('admin-'+t).style.display=t===tab?'block':'none';
+  });
+  el.closest('.nav-tabs,div').querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleAddCard(){
+  var f=document.getElementById('add-card-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+}
+
+function addCard(){
+  var type=document.getElementById('new-type').value;
+  var val=document.getElementById('new-value').value;
+  var code=document.getElementById('new-code').value;
+  var serial=document.getElementById('new-serial').value;
+  if(!code||!serial){showToast('Vui lòng nhập đủ thông tin');return;}
+  var tb=document.getElementById('cards-table');
+  var id='#C00'+(tb.rows.length+1);
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+id+'</td><td>'+type+'</td><td>'+val+'</td><td>'+code+'</td><td>'+serial+'</td><td><span class="badge badge-green">Còn</span></td><td><button class="btn btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteCard(this)">Xoá</button></td>';
+  tb.appendChild(tr);
+  document.getElementById('new-code').value='';
+  document.getElementById('new-serial').value='';
+  toggleAddCard();
+  showToast('Đã thêm thẻ thành công!');
+}
+
+function deleteCard(btn){
+  if(confirm('Xác nhận xoá thẻ này?')){
+    btn.closest('tr').remove();
+    showToast('Đã xoá thẻ.');
+  }
+}
+
+function resolveOrder(btn){
+  var row=btn.closest('tr');
+  row.querySelector('.badge').className='badge badge-green';
+  row.querySelector('.badge').textContent='Thành công';
+  btn.textContent='Chi tiết';
+  btn.className='btn';
+  btn.onclick=null;
+  row.dataset.status='done';
+  showToast('Đã xử lý đơn hàng thành công!');
+}
+
+function filterOrders(val){
+  document.querySelectorAll('#orders-table tr').forEach(tr=>{
+    tr.style.display=(val==='all'||tr.dataset.status===val)?'':'none';
+  });
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2800);
+}
+
+var days=['T2','T3','T4','T5','T6','T7','CN'];
+var rev=[3.2,5.1,2.8,6.4,4.9,7.2,8.4];
+var maxRev=Math.max.apply(null,rev);
+var chartEl=document.getElementById('revenue-chart');
+var daysEl=document.getElementById('chart-days');
+rev.forEach(function(v,i){
+  var b=document.createElement('div');
+  b.className='bar';
+  b.style.height=Math.round(v/maxRev*56)+'px';
+  b.style.background=i===6?'#185FA5':'#B5D4F4';
+  b.title=days[i]+': '+v+'M';
+  chartEl.appendChild(b);
+});
+days.forEach(function(d){
+  var s=document.createElement('span');
+  s.textContent=d;
+  daysEl.appendChild(s);
+});
+
+var types=[{n:'Viettel',pct:35,c:'#185FA5'},{n:'Garena',pct:28,c:'#1D9E75'},{n:'Mobifone',pct:18,c:'#BA7517'},{n:'Zing',pct:12,c:'#D4537E'},{n:'Steam',pct:7,c:'#7F77DD'}];
+var ts=document.getElementById('type-stats');
+types.forEach(function(t){
+  var d=document.createElement('div');
+  d.style.marginBottom='10px';
+  d.innerHTML='<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>'+t.n+'</span><span style="color:var(--color-text-secondary)">'+t.pct+'%</span></div><div class="progress-bar"><div style="height:6px;border-radius:3px;background:'+t.c+';width:'+t.pct+'%"></div></div>';
+  ts.appendChild(d);
+});
+</script>

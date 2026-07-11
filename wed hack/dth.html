@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSA Security Center - Mobile Optimized</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf9f6;
+            color: #334155;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        .nav-item.active {
+            background-color: #f1f5f9;
+            color: #0ea5e9;
+            border-left: 4px solid #0ea5e9;
+            font-weight: 600;
+        }
+
+        /* Scan animation */
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #0ea5e9, transparent);
+            position: absolute;
+            top: 0;
+            animation: scanMove 2s infinite linear;
+        }
+        @keyframes scanMove {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        /* Mobile Menu Toggle */
+        #mobile-menu {
+            transition: transform 0.3s ease-in-out;
+        }
+        .menu-open #mobile-menu {
+            transform: translateX(0);
+        }
+        
+        #threat-toast {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(150%);
+        }
+        #threat-toast.show {
+            transform: translateY(0);
+        }
+
+        .console-font { font-family: 'Fira Code', monospace; }
+    </style>
+</head>
+<body class="bg-stone-50 h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Mobile Header -->
+    <header class="lg:hidden bg-white border-b border-slate-200 p-4 flex justify-between items-center z-30">
+        <div class="font-bold text-slate-800 tracking-tight">CSA <span class="text-sky-600">HIPS</span></div>
+        <button id="menu-toggle" class="p-2 text-slate-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+        </button>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden relative">
+        <!-- Sidebar (Desktop & Mobile Overlay) -->
+        <aside id="mobile-menu" class="fixed inset-y-0 left-0 w-64 bg-white shadow-2xl z-40 transform -translateX-full lg:relative lg:transform-none lg:shadow-none border-r border-slate-100 flex flex-col transition-transform duration-300">
+            <div class="p-6 border-b border-gray-100 hidden lg:block">
+                <h1 class="text-xl font-bold text-slate-800">Cisco Security Agent</h1>
+                <p class="text-[10px] text-slate-500 mt-1 uppercase font-bold tracking-widest">HIPS Analysis Report</p>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1">
+                    <li><a href="#" class="nav-item active block py-4 px-6 text-sm" data-target="overview">📌 Tổng Quan</a></li>
+                    <li><a href="#" class="nav-item block py-4 px-6 text-sm" data-target="architecture">⚙️ Kiến Trúc</a></li>
+                    <li><a href="#" class="nav-item block py-4 px-6 text-sm" data-target="demo">🛡️ Security Center</a></li>
+                    <li><a href="#" class="nav-item block py-4 px-6 text-sm" data-target="comparison">📊 So Sánh</a></li>
+                </ul>
+            </nav>
+            <div class="p-6 border-t border-slate-50">
+                <div class="flex items-center text-xs text-emerald-600 font-bold">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full mr-2 animate-pulse"></span> AGENT ACTIVE
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay for mobile menu -->
+        <div id="menu-overlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+        <!-- Main Content -->
+        <main class="flex-1 h-full overflow-y-auto p-4 lg:p-8">
+            <div class="max-w-4xl mx-auto">
+                
+                <!-- SECTION: OVERVIEW -->
+                <section id="overview" class="view-section block animate-fade-in">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-6">
+                        <h2 class="text-2xl font-extrabold text-slate-800 mb-2">Cisco Security Agent</h2>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Một hệ thống HIPS tiên phong bảo vệ thiết bị bằng cách kiểm soát các hành vi nguy hiểm ngay tại cấp độ Kernel.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                        <div class="bg-sky-50 p-4 rounded-xl border border-sky-100">
+                            <div class="font-bold text-sky-800 text-sm">Chặn Zero-day</div>
+                            <p class="text-[10px] text-sky-600 mt-1">Không cần signature mẫu.</p>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                            <div class="font-bold text-emerald-800 text-sm">Kernel-Level</div>
+                            <p class="text-[10px] text-emerald-600 mt-1">Đánh chặn tại nhân OS.</p>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-xl border border-amber-100">
+                            <div class="font-bold text-amber-800 text-sm">Tự Bảo Vệ</div>
+                            <p class="text-[10px] text-amber-600 mt-1">Agent không thể bị tắt.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: DEMO CENTER (RE-DESIGNED FOR MOBILE) -->
+                <section id="demo" class="view-section hidden animate-fade-in">
+                    <div class="flex justify-between items-end mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">Security Center</h2>
+                        <span class="text-[10px] bg-slate-200 px-2 py-1 rounded font-bold">LIVE FEED</span>
+                    </div>
+
+                    <!-- Stats Cards (Grid for mobile) -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Tiến trình</div>
+                            <div id="proc-count" class="text-lg font-bold">142</div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Đã chặn</div>
+                            <div id="threat-count" class="text-lg font-bold text-red-600">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Simulator Console -->
+                    <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-xl mb-6 relative border border-slate-800">
+                        <!-- Scan Effect -->
+                        <div id="scan-overlay" class="hidden absolute inset-0 bg-sky-500/10 z-10 pointer-events-none">
+                            <div class="scan-line"></div>
+                        </div>
+                        
+                        <div class="bg-slate-800 px-4 py-2 flex justify-between">
+                            <div class="flex space-x-1.5">
+                                <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                            </div>
+                            <div class="text-[9px] text-slate-500 font-mono">AGENT_MONITOR_v4</div>
+                        </div>
+                        <div id="demo-terminal" class="h-64 p-4 overflow-y-auto console-font text-[10px] text-slate-300 leading-relaxed bg-black">
+                            <div class="text-emerald-500">[OK] CSA Driver loaded.</div>
+                            <div class="text-slate-500">[INFO] Monitoring system calls...</div>
+                        </div>
+                    </div>
+
+                    <!-- Control Buttons (Scrollable on mobile) -->
+                    <div class="flex space-x-3 overflow-x-auto pb-4 mb-4 no-scrollbar">
+                        <button onclick="simulate('overflow')" class="shrink-0 px-4 py-3 bg-red-600 text-white rounded-xl text-xs font-bold shadow-lg">🔥 Buffer Overflow</button>
+                        <button onclick="simulate('privilege')" class="shrink-0 px-4 py-3 bg-amber-600 text-white rounded-xl text-xs font-bold shadow-lg">🔑 Leo thang quyền</button>
+                        <button onclick="simulate('file')" class="shrink-0 px-4 py-3 bg-sky-600 text-white rounded-xl text-xs font-bold shadow-lg">📁 Truy cập File</button>
+                    </div>
+
+                    <div id="mechanism-card" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Phân tích CSA:</h4>
+                        <p id="mechanism-desc" class="text-sm text-slate-700 italic">Chọn kịch bản phía trên.</p>
+                    </div>
+                </section>
+
+                <!-- SECTION: COMPARISON -->
+                <section id="comparison" class="view-section hidden animate-fade-in">
+                    <h2 class="text-xl font-bold mb-4">So Sánh Giải Pháp</h2>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="chart-container">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                        <div class="mt-4 space-y-3">
+                            <div class="p-3 bg-slate-50 rounded-lg">
+                                <div class="font-bold text-sm text-sky-600">HIPS (CSA)</div>
+                                <p class="text-xs text-slate-500 mt-1">Chặn hành vi bất thường tại nhân. Cực mạnh trước Zero-day.</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg">
+                                <div class="font-bold text-sm text-slate-400">Antivirus</div>
+                                <p class="text-xs text-slate-500 mt-1">Dựa trên mã nhận diện (Signatures). Chỉ chặn được virus đã biết.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: ARCHITECTURE -->
+                <section id="architecture" class="view-section hidden animate-fade-in">
+                    <h2 class="text-xl font-bold mb-4">Mô Hình Đánh Chặn</h2>
+                    <div class="space-y-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                            <div class="flex items-center mb-4">
+                                <div class="w-8 h-8 bg-sky-100 rounded-lg flex items-center justify-center text-sky-600 font-bold mr-3">1</div>
+                                <h4 class="font-bold text-slate-800">Cấp độ Ứng dụng</h4>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">Người dùng chạy trình duyệt hoặc SQL. Lệnh gọi được gửi xuống OS.</p>
+                        </div>
+                        <div class="bg-sky-600 p-5 rounded-2xl text-white shadow-xl">
+                            <div class="flex items-center mb-4">
+                                <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center text-white font-bold mr-3">2</div>
+                                <h4 class="font-bold uppercase tracking-widest text-sm">CSA Kernel Driver</h4>
+                            </div>
+                            <p class="text-xs text-sky-100 leading-relaxed">Tại đây, CSA kiểm tra Policy. Nếu sai luật -> Chặn ngay lập tức.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Toast -->
+    <div id="threat-toast" class="fixed bottom-0 left-0 right-0 p-4 z-50 lg:left-auto lg:w-96 lg:right-6">
+        <div class="bg-red-600 text-white p-4 rounded-2xl shadow-2xl flex items-center">
+            <div class="mr-3 bg-white/20 p-2 rounded-full">⚠️</div>
+            <div class="flex-1">
+                <div class="font-bold text-sm">Đã chặn mối đe dọa!</div>
+                <div id="toast-msg" class="text-[10px] opacity-90">Phát hiện hành vi nguy hiểm.</div>
+            </div>
+            <button onclick="document.getElementById('threat-toast').classList.remove('show')" class="ml-4 text-xl">×</button>
+        </div>
+    </div>
+
+    <script>
+        // Toggle Mobile Menu
+        const menuBtn = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const overlay = document.getElementById('menu-overlay');
+
+        function toggleMenu() {
+            mobileMenu.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        menuBtn.onclick = toggleMenu;
+        overlay.onclick = toggleMenu;
+
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.view-section');
+
+        navItems.forEach(item => {
+            item.onclick = (e) => {
+                e.preventDefault();
+                navItems.forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                
+                sections.forEach(s => s.classList.add('hidden'));
+                document.getElementById(item.dataset.target).classList.remove('hidden');
+                
+                if(window.innerWidth < 1024) toggleMenu();
+            };
+        });
+
+        // Demo Simulator
+        let threats = 0;
+        const terminal = document.getElementById('demo-terminal');
+
+        function log(msg, color = 'text-slate-400') {
+            const div = document.createElement('div');
+            div.className = `${color} mt-1`;
+            div.innerHTML = `<span class="opacity-40 font-mono">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        async function simulate(type) {
+            const scan = document.getElementById('scan-overlay');
+            const toast = document.getElementById('threat-toast');
+            const mechanism = document.getElementById('mechanism-desc');
+            
+            scan.classList.remove('hidden');
+            log(`Phát hiện tiến trình đang gọi API hệ thống...`, 'text-sky-400');
+            
+            await new Promise(r => setTimeout(r, 1200));
+            scan.classList.add('hidden');
+
+            let details = "";
+            if(type === 'overflow') {
+                log(`[DANGER] Buffer Overflow attempt in WebServer.exe`, 'text-red-500 font-bold');
+                details = "Tràn bộ đệm tại vùng nhớ Stack.";
+                mechanism.innerText = "CSA chặn vì phát hiện hành vi ghi đè ngoài phân đoạn bộ nhớ hợp lệ (Segmentation Guard).";
+            } else if(type === 'privilege') {
+                log(`[WARN] Unauthorized Registry access: HKLM/Security`, 'text-amber-500 font-bold');
+                details = "Cố gắng leo thang đặc quyền Admin.";
+                mechanism.innerText = "CSA khóa quyền ghi vào các Registry hệ thống nhạy cảm trừ khi tiến trình được whitelist.";
+            } else if(type === 'file') {
+                log(`[ALERT] Data Exfiltration detected on /etc/shadow`, 'text-sky-500 font-bold');
+                details = "Truy cập tệp tin hệ thống trái phép.";
+                mechanism.innerText = "Dựa trên chính sách Data Access, Agent chặn mọi tiến trình lạ đọc tệp nhạy cảm.";
+            }
+
+            log(`[CSA] ACTION: BLOCK & TERMINATE.`, 'text-emerald-500 font-bold');
+            
+            threats++;
+            document.getElementById('threat-count').innerText = threats;
+            document.getElementById('toast-msg').innerText = details;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // Radar Chart
+        window.onload = function() {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Zero-day', 'Self-Def', 'Speed', 'Ease', 'Memory'],
+                    datasets: [{
+                        label: 'CSA',
+                        data: [9, 9, 10, 3, 9],
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { r: { ticks: { display: false }, min: 0, max: 10 } }
+                }
+            });
+        };
+    </script>
+</body>
+</html>

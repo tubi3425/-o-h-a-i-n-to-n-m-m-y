@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Nhận quà miễn phí</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        height: 100vh;
+        background: linear-gradient(135deg, #ff758c, #ff7eb3);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: white;
+        overflow: hidden;
+    }
+
+    h1 {
+        font-size: 40px;
+        animation: glow 2s infinite alternate;
+    }
+
+    p {
+        font-size: 18px;
+        margin-bottom: 30px;
+    }
+
+    .btn-fake {
+        padding: 20px 40px;
+        font-size: 20px;
+        background: #ff3b3b;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        cursor: pointer;
+        box-shadow: 0 0 20px rgba(255,0,0,0.6);
+        transition: 0.3s;
+        z-index: 3;
+    }
+
+    .btn-fake:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 30px rgba(255,0,0,1);
+    }
+
+    iframe {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -20%);
+        width: 350px;
+        height: 350px;
+        opacity: 0; /* ẩn hoàn toàn */
+        z-index: 2;
+    }
+
+    @keyframes glow {
+        from { text-shadow: 0 0 10px white; }
+        to { text-shadow: 0 0 30px yellow; }
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🎁 Nhận quà miễn phí 🎁</h1>
+<p>Cơ hội nhận iPhone mới nhất! Bấm ngay!</p>
+
+<button class="btn-fake">Nhận quà ngay</button>
+
+<iframe src="victim.html"></iframe>
+<button class="btn-fake" onclick="goLogin()">Nhận quà ngay</button>
+
+<script>
+function goLogin(){
+    window.location.href = "victim.html";
+}
+</script>
+</body>
+</html>
